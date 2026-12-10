@@ -1,0 +1,16 @@
+services:
+  compras-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: compras-api
+    ports:
+      - "3001:3001"
+    environment:
+      APP_ENV: production
+      APP_PORT: "3001"
+      CSV_PATH: /app/data/compras.csv
+    volumes:
+      # Monta compras.csv desde la raíz del repo sin copiarlo dentro de la imagen
+      - ./compras.csv:/app/data/compras.csv:ro
+    restart: unless-stopped
