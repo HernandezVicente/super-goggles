@@ -32,7 +32,10 @@ jobs:
           cache: "maven"
 
       - name: Run unit and integration tests
-        run: ./mvnw test
+        run: |
+          # Evita el error "Permission denied" en el runner Linux
+          chmod +x mvnw
+          ./mvnw test
 
   # ----------------------------------------------------------------------------
   # 2. JOB BUILD: Solo corre si "test" pasó; genera el JAR y la imagen Docker
