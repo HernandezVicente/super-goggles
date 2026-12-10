@@ -16,6 +16,7 @@ RUN mvn -B package -DskipTests
 # ETAPA 2: Imagen final liviana (< 250 MB) sin usuario root
 # ==============================================================================
 FROM eclipse-temurin:21-jre-alpine AS runtime
+LABEL org.opencontainers.image.source="https://github.com/HernandezVicente/super-goggles"
 
 # Crea usuario y grupo sin privilegios de root
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
