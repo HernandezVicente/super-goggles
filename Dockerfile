@@ -1,4 +1,12 @@
 # ==============================================================================
+# GUÍA DE REUTILIZACIÓN (Java + Spring Boot):
+# El patrón multi-stage (compilar JAR en etapa 1 -> JRE liviano sin root en etapa 2)
+# aplica a cualquier Spring Boot; en otro proyecto solo suele cambiar:
+#   - Versión de Java en ambas imágenes (17, 21, 25) y herramienta (maven vs gradle, o ./mvnw).
+#   - Variables ENV (ej. SPRING_PROFILES_ACTIVE, JAVA_OPTS) y el puerto en EXPOSE.
+#   - Carpetas o archivos extra (ej. aquí /app/data para el CSV; en otros no hace falta).
+# ==============================================================================
+# ==============================================================================
 # ETAPA 1: Compilar y empaquetar el JAR con Maven y Java 21
 # ==============================================================================
 FROM maven:3.9.9-eclipse-temurin-21-alpine AS builder

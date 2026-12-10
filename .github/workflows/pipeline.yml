@@ -1,3 +1,12 @@
+# ==============================================================================
+# GUÍA DE REUTILIZACIÓN (Java + Spring Boot):
+# Esta estructura (on -> test -> build -> publish) sirve para casi cualquier
+# proyecto Spring Boot; en otro proyecto solo suele cambiar:
+#   - Las ramas en "on:" (main, develop, master, release/*).
+#   - "java-version:" (17, 21, 25) y "cache:" ("maven" o "gradle").
+#   - Comandos de build/test (./mvnw vs ./gradlew) o "services:" en "test" si hay BD.
+#   - El registro destino en "publish" (GHCR, Docker Hub, AWS ECR, etc.).
+# ==============================================================================
 name: CI/CD Pipeline - Tarea 2
 
 on:
@@ -24,6 +33,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # Cambia "java-version" (17, 21, 25) o "cache" ("maven"/"gradle") según el proyecto
       - name: Set up Java 21 (Temurin)
         uses: actions/setup-java@v4
         with:
@@ -46,6 +56,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # Cambia "java-version" (17, 21, 25) o "cache" ("maven"/"gradle") según el proyecto
       - name: Set up Java 21 (Temurin)
         uses: actions/setup-java@v4
         with:
