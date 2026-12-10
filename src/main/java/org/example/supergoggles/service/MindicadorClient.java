@@ -2,7 +2,7 @@ package org.example.supergoggles.service;
 
 import org.example.supergoggles.exception.RecursoNoEncontradoException;
 import org.example.supergoggles.exception.UnidadInvalidaException;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -60,7 +60,7 @@ public class MindicadorClient {
         if (response != null && response.has("serie") && response.get("serie").isArray()
                 && !response.get("serie").isEmpty()) {
             BigDecimal valor = new BigDecimal(
-                    response.get("serie").get(0).get("valor").asText());
+                    response.get("serie").get(0).get("valor").asString());
             cacheValores.put(cacheKey, valor);
             return valor;
         }
@@ -77,10 +77,10 @@ public class MindicadorClient {
                     continue;
                 }
                 // La fecha en mindicador viene en ISO (ej. 2026-09-01T04:00:00.000Z)
-                String fechaItemStr = item.get("fecha").asText().substring(0, 10);
+                String fechaItemStr = item.get("fecha").asString().substring(0, 10);
                 LocalDate fechaItem = LocalDate.parse(fechaItemStr);
                 if (!fechaItem.isAfter(fecha)) {
-                    BigDecimal valor = new BigDecimal(item.get("valor").asText());
+                    BigDecimal valor = new BigDecimal(item.get("valor").asString());
                     cacheValores.put(cacheKey, valor);
                     return valor;
                 }

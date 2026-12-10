@@ -11,8 +11,8 @@ on:
       - develop
 
 env:
-  # Ruta de la imagen en GitHub Container Registry (en minúsculas)
-  IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}
+  # Ruta base de la imagen en GitHub Container Registry
+  IMAGE_NAME: ghcr.io/${{ github.repository }}
 
 jobs:
   # ----------------------------------------------------------------------------
@@ -33,7 +33,6 @@ jobs:
 
       - name: Run unit and integration tests
         run: |
-          # Evita el error "Permission denied" en el runner Linux
           chmod +x mvnw
           ./mvnw test
 
@@ -56,7 +55,9 @@ jobs:
 
       # Genera el artefacto JAR con Maven
       - name: Package JAR
-        run: ./mvnw package -DskipTests
+        run: |
+          chmod +x mvnw
+          ./mvnw package -DskipTests
 
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v4
@@ -68,14 +69,17 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      - name: Normalize image name to lowercase
+        run: echo "LOWER_IMAGE=$(echo "${{ env.IMAGE_NAME }}" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+
       - name: Build Docker image
-        run: docker build -t ${{ env.IMAGE_NAME }}:build-candidate .
+        run: docker build -t "${{ env.LOWER_IMAGE }}:build-candidate" .
 
       # Guarda la imagen construida para pasarla al job "publish"
       - name: Save Docker image artifact
         run: |
           mkdir -p docker-tar
-          docker save ${{ env.IMAGE_NAME }}:build-candidate -o docker-tar/image.tar
+          docker save "${{ env.LOWER_IMAGE }}:build-candidate" -o docker-tar/image.tar
       - uses: actions/upload-artifact@v4
         with:
           name: docker-image-tar
@@ -112,14 +116,16 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Normalize image name to lowercase
+        run: echo "LOWER_IMAGE=$(echo "${{ env.IMAGE_NAME }}" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+
       # Publica con tags "latest" y SHA corto (7 caracteres)
       - name: Tag and push image to GHCR
         run: |
           SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
-          LOWER_IMAGE=$(echo "${{ env.IMAGE_NAME }}" | tr '[:upper:]' '[:lower:]')
 
-          docker tag ${{ env.IMAGE_NAME }}:build-candidate "$LOWER_IMAGE:latest"
-          docker tag ${{ env.IMAGE_NAME }}:build-candidate "$LOWER_IMAGE:$SHORT_SHA"
+          docker tag "${{ env.LOWER_IMAGE }}:build-candidate" "${{ env.LOWER_IMAGE }}:latest"
+          docker tag "${{ env.LOWER_IMAGE }}:build-candidate" "${{ env.LOWER_IMAGE }}:$SHORT_SHA"
 
-          docker push "$LOWER_IMAGE:latest"
-          docker push "$LOWER_IMAGE:$SHORT_SHA"
+          docker push "${{ env.LOWER_IMAGE }}:latest"
+          docker push "${{ env.LOWER_IMAGE }}:$SHORT_SHA"
